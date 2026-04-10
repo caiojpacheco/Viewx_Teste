@@ -1,0 +1,60 @@
+# ──────────────────────────────────────────────────────────
+# ViewX — Docker Compose
+# docker compose up --build → app rodando em localhost:3000
+# ──────────────────────────────────────────────────────────
+
+version: '3.9'
+
+services:
+
+  # ── Backend: FastAPI + Playwright ──────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: viewx-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PLAYWRIGHT_HEADLESS=true
+      - SCRAPER_TIMEOUT=60
+      - SCRAPER_MAX_RETRIES=3
+    env_file:
+      - .env
+    networks:
+      - viewx-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s    # Playwright precisa de tempo para inicializar
+
+  # ── Frontend: Next.js + Nginx ──────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # URL pública do backend (acessada pelo browser do usuário)
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    container_name: viewx-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    environment:
+      # URL interna do backend (Next.js server-side / rewrites)
+      - BACKEND_URL=http://backend:8000
+      - HOSTNAME=0.0.0.0
+      - PORT=3000
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - viewx-network
+
+# ── Rede compartilhada ──────────────────────────────────
+networks:
+  viewx-network:
+    driver: bridge

@@ -1,0 +1,22 @@
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+pydantic==2.7.1
+
+# HTTP client com TLS fingerprint de browser real (bypass de detecção)
+curl_cffi==0.7.1
+
+# Browser headless para scraping resiliente
+playwright==1.44.0
+
+# Stealth para Playwright (evita detecção de headless)
+playwright-stealth
+
+# HTML parsing (fallback)
+beautifulsoup4==4.12.3
+lxml==5.2.1
+
+# Retry com backoff exponencial
+tenacity==8.3.0
+
+# Utilities
+python-dotenv==1.0.1
